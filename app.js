@@ -16,9 +16,14 @@ function music() {
   const s = read('nok-ko-sai'), done = count(s.done, 8), extra = Object.keys(obj(s.done)).filter((k) => !/^\d+$/.test(k)).length, next = [0, 1, 2, 3, 4, 5, 6, 7].find((i) => !done.includes(i)), started = done.length + extra > 0;
   return { done, all: 8, started, go: !started ? 'เริ่มบทที่ 1' : next !== undefined ? `เรียนต่อบทที่ ${next + 1}` : 'กลับไปเล่นอีก', note: !started ? 'อ่านโน้ต จังหวะ คอร์ด จนแต่งเพลงเองได้' : `ผ่าน ${done.length}/8 บท${extra ? `  เครื่องดนตรี ${extra} ชิ้น` : ''}` };
 }
+function english() {
+  const s = read('pai-nok'), done = count(s.done, 12), next = Array.from({ length: 12 }, (_, i) => i).find((i) => !done.includes(i)), started = done.length > 0;
+  return { done, all: 12, started, go: !started ? 'เริ่มจากตัว s' : next !== undefined ? `เรียนต่อบทที่ ${next + 1}` : 'กลับไปเล่นอีก', note: !started ? 'เริ่มจากศูนย์ ตัวอักษร เสียง แล้วผสมเป็นคำ' : `ผ่าน ${done.length}/12 บท` };
+}
 const ROOMS = {
   typing: { url: '../pim-pid/', key: '1', subject: 'วิชาพิมพ์สัมผัส', name: 'พิมพ์ผิดชีวิตเปลี่ยน', need: 'ต้องมีคีย์บอร์ด', again: 'ไปพิมพ์ต่อ', state: typing },
   music: { url: '../nok-ko-sai/', key: '2', subject: 'วิชาดนตรี', name: 'นกเกาะสาย', need: 'เล่นบนมือถือได้ เปิดเสียงด้วย', again: 'ไปเล่นดนตรีต่อ', state: music },
+  english: { url: '../pai-nok/', key: '3', subject: 'วิชาภาษาอังกฤษ', name: 'เจ๊จิกไปนอก', need: 'เล่นบนมือถือได้ เปิดเสียงด้วย', again: 'ไปเรียนอังกฤษต่อ', state: english },
 };
 
 if (location.protocol === 'file:') for (const k in ROOMS) ROOMS[k].url += 'index.html'; // opened straight from the folder
@@ -38,8 +43,8 @@ const musicArt = (st) => `<circle cx="490" cy="62" r="34" fill="#fff6c9"/><path 
   ${[0, 1, 2, 3, 4].map((i) => `<path d="M0 ${98 + i * 28}Q300 ${98 + i * 28 + 32} 600 ${98 + i * 28}" fill="none" stroke="#1b2145" stroke-width="3"/>`).join('')}<text x="22" y="212" font-family="Noto Music" font-size="128" fill="#1b2145">𝄞</text>
   ${BIRDS.map((c, i) => { const x = 130 + i * 58, on = st.done.includes(i), y = 238 - i * 14 + sag(x), down = i > 5, f = on ? c : '#d8f0f7', k = on ? c : '#5a7f97'; return `<g transform="translate(${x} ${y})"><g class="note ${on ? 'on' : ''}" style="animation-delay:${i * 0.16}s"><path d="M${down ? -17 : 17} 0V${down ? 66 : -66}" stroke="${k}" stroke-width="6" stroke-linecap="round"/><ellipse rx="21" ry="15" transform="rotate(-20)" fill="${f}" stroke="${k}" stroke-width="4"/><path d="M-19 2l-15 4 14 6z" fill="#1b2145"/><circle cx="-8" cy="-3" r="6" fill="#fff"/><circle cx="-9.5" cy="-3" r="3" fill="#1b2145"/></g></g>`; }).join('')}
   <g transform="translate(546 262) scale(.8)"><path d="M-30 52q-6-52 14-62l-4-26 16 12h16l16-12-4 26q20 12 14 62z" fill="#1b2145"/><path class="cat" d="M36 48q34 0 26-38" stroke="#1b2145" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="-5" cy="-10" r="7" fill="#ffd23f"/><circle cx="14" cy="-10" r="7" fill="#ffd23f"/><circle cx="-7" cy="-11" r="3"/><circle cx="12" cy="-11" r="3"/></g>`;
-const englishArt = () => `<g class="hung"><path d="M236 0v30" stroke="${INK}" stroke-width="3"/>${words('A', 236, 80, 66, PAPER)}</g><g transform="rotate(74 552 236)">${words('C', 552, 262, 84, 'rgba(23,19,15,.16)')}</g>
-  <path d="M452 262L482 60M536 262L506 60M476 100h36M470 144h48M463 188h62M457 230h74" stroke="${INK}" stroke-width="8" stroke-linecap="round" fill="none"/>${rect(480, 36, 34, 26, RED, 3)}<path d="M480 42q17-22 34 0" stroke="${INK}" stroke-width="4" fill="none"/>
+const englishArt = (st) => `<g class="hung"><path d="M236 0v30" stroke="${INK}" stroke-width="3"/>${words('A', 236, 80, 66, PAPER)}</g>
+  <g transform="translate(508 250)"><path d="M-26-86v-22h52v22" fill="none" stroke="${INK}" stroke-width="9"/>${rect(-70, -88, 140, 88, '#2f9bea', 10)}<path d="M-42-88V0M42-88V0" stroke="#1b5f9c" stroke-width="9"/>${rect(-20, -60, 42, 28, YOLK, 3, 'transform="rotate(-8)"')}</g>${Array.from({ length: 12 }, (_, i) => { const on = st.done.includes(i); return `${rect(38 + i * 44, 268, 38, 44, on ? CAPS[i % 9] : '#3a322a', 6)}${words(i < 7 ? 'satikbv'[i] : 'aeiou'[i - 7], 57 + i * 44, 299, 24, on ? INK : '#a89c88')}`; }).join('')}
   ${bubble(66, 24, 118, 'Hello!', 28)}${actor('d', { x: 78, y: 272, h: 142, fill: YOLK, leg: 0.24, legs: RED, beak: RED, mood: 'sell' })}
   ${bubble(286, 18, 128, 'หะ อะไรนะ', 22, -1)}${actor('ก', { x: 274, y: 274, h: 138, leg: 0.26, hat: 'comb', tail: INK, cls: 'star', mood: 'cheeky' })}`;
 const headArt = () => `${rect(70, 48, 160, 104, '#24513f', 4)}${words('ก ข ค', 150, 94, 32, PAPER)}${words('a b c', 150, 134, 30, PAPER)}${actor('ห', { x: 106, y: 436, h: 142, fill: PAPER, legs: RED, hat: 'bowler', brow: 'mad', leg: 0.2, hold: 'finger', mood: 'scold' })}`;
@@ -49,25 +54,25 @@ const roofArt = () => `<path d="M300 176V26M60 176V60" stroke="${INK}" stroke-wi
 const scene = (art, box = '0 0 600 330', floor = 252) => `<svg viewBox="${box}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${floor ? rect(-600, floor, 1900, 200, INK) : ''}${art}</svg>`;
 
 /* ---------- the headmaster reads the report ---------- */
-function remark(t, m) {
-  const n = t.done.length + m.done.length;
-  if (!t.started && !m.started) return ['ยังไม่มีชื่อในทะเบียน', 'เลือกห้องไหนก่อนก็ได้ ไม่มีสอบเข้า <span>ครูใหญ่เป็นห่าน</span> ดุแค่เสียง'];
-  if (n >= 17) return ['เรียนจบสองวิชา', 'ครูใหญ่ไม่มีอะไรจะสอนแล้ว ตอนนี้กำลังขอให้คุณช่วยพิมพ์งานให้'];
-  if (n >= 9) return ['นักเรียนดีเด่น', 'มาเรียนสม่ำเสมอ ครูใหญ่เริ่มจำชื่อได้ ซึ่งปกติจำแต่คนค้างค่าเทอม'];
-  if (!t.started || !m.started) return ['มาเรียนวิชาเดียว', `อีกห้องถามหาอยู่ ${t.started ? 'นกบนสายไฟว่างทั้งวัน' : 'ไก่ที่ไม่มีนิ้วต้องการคนช่วยพิมพ์'}`];
+function remark(all) {
+  const n = all.reduce((s, x) => s + x.done.length, 0), [t, m, e] = all;
+  if (!all.some((x) => x.started)) return ['ยังไม่มีชื่อในทะเบียน', 'เลือกห้องไหนก่อนก็ได้ ไม่มีสอบเข้า <span>ครูใหญ่เป็นห่าน</span> ดุแค่เสียง'];
+  if (all.every((x) => x.done.length >= x.all)) return ['เรียนจบทุกวิชา', 'ครูใหญ่ไม่มีอะไรจะสอนแล้ว ตอนนี้กำลังขอให้คุณช่วยพิมพ์งานให้'];
+  if (n >= 14) return ['นักเรียนดีเด่น', 'มาเรียนสม่ำเสมอ ครูใหญ่เริ่มจำชื่อได้ ซึ่งปกติจำแต่คนค้างค่าเทอม'];
+  if (!all.every((x) => x.started)) return ['ยังมีห้องที่ไม่เคยเข้า', !e.started ? 'ห้องอังกฤษถามหาอยู่ เจ๊จะไปเมืองนอกแต่ยังอ่าน A ไม่ออก' : !m.started ? 'ห้องดนตรีถามหาอยู่ นกบนสายไฟว่างทั้งวัน' : 'ห้องพิมพ์ถามหาอยู่ ไก่ที่ไม่มีนิ้วต้องการคนช่วยพิมพ์'];
   return ['กำลังไปได้ดี', 'ขาดเรียนได้ กลับมาเมื่อไรก็นั่งที่เดิม ไม่มีใครย้ายกระเป๋า'];
 }
 const HOURS = () => { const h = new Date().getHours(); return h < 5 || h >= 19 ? 'night' : h < 9 ? 'dawn' : h < 17 ? 'day' : 'dusk'; };
 const room = (id, st, art, wall) => { const r = ROOMS[id]; return `<a class="room" href="${r.url}" data-room="${id}"><div class="pic stage" style="--d:.1;--p:.5;background:${wall}">${scene(art)}</div>
   <div class="plate"><h2>${r.name}</h2><p class="sub">${r.subject}</p><p>${st.note}</p><p class="need">${r.need}</p><span class="go">${st.go}<kbd>${r.key}</kbd></span></div></a>`; };
 function draw() {
-  const t = typing(), m = music(), last = read('thira-learning').last, id = ROOMS[last] && ROOMS[last].state().started ? last : t.started ? 'typing' : m.started ? 'music' : null, [h, p] = remark(t, m);
+  const t = typing(), m = music(), e = english(), last = read('thira-learning').last, id = ROOMS[last] && ROOMS[last].state().started ? last : t.started ? 'typing' : m.started ? 'music' : e.started ? 'english' : null, [h, p] = remark([t, m, e]);
   const bar = (name, st) => `<div class="row"><span>${name}</span><i style="--w:${(st.done.length / st.all) * 100}%"></i><b>${st.done.length}/${st.all}</b></div>`;
   document.body.dataset.sky = new URLSearchParams(location.search).get('sky') || HOURS();
   $('#school').innerHTML = `<header><div class="sign"><h1><span>Thira</span> <span>Learning</span></h1><p><span>เล่นไปเรียนไป</span> <span>ฟรีทุกห้อง</span> <span>ไม่ต้องสมัคร</span></p></div><div class="roof stage" style="--d:0;--p:0"><svg viewBox="0 0 520 180" aria-hidden="true">${roofArt()}</svg></div></header>
   <main><div class="eave"></div><div class="floor">${room('typing', t, typingArt(t), '#f4c60b')}${room('music', m, musicArt(m), '#a9dcea')}</div>
-  <div class="floor"><section class="room soon"><div class="pic stage" style="--d:.1;--p:.5;background:#ff9cc2">${scene(englishArt())}</div><div class="plate"><h2>ห้องภาษาอังกฤษ</h2><p>กำลังจัดห้อง เป็ดพูดได้คำเดียว ส่วนไก่ยังฟังไม่ออก</p></div></section>
-  <section class="room office"><div class="pic stage" style="--d:.1;--p:.5;background:#8fd6b0">${scene(headArt(), '0 0 300 480', 396)}</div><div class="book"><p class="sub">สมุดพก</p><h2>${h}</h2><p>${p}</p>${t.started || m.started ? bar('พิมพ์สัมผัส', t) + bar('ดนตรี', m) : ''}${id ? `<a class="btn" id="cont" href="${ROOMS[id].url}" data-room="${id}">${ROOMS[id].again}<kbd>Enter</kbd></a>` : ''}</div></section></div></main>
+  <div class="floor">${room('english', e, englishArt(e), '#ff9cc2')}
+  <section class="room office"><div class="pic stage" style="--d:.1;--p:.5;background:#8fd6b0">${scene(headArt(), '0 0 300 480', 396)}</div><div class="book"><p class="sub">สมุดพก</p><h2>${h}</h2><p>${p}</p>${id ? bar('พิมพ์สัมผัส', t) + bar('ดนตรี', m) + bar('อังกฤษ', e) : ''}${id ? `<a class="btn" id="cont" href="${ROOMS[id].url}" data-room="${id}">${ROOMS[id].again}<kbd>Enter</kbd></a>` : ''}</div></section></div></main>
   <footer><p>ความคืบหน้าเก็บไว้ในเบราว์เซอร์นี้เท่านั้น</p><nav><a href="../thira-hub/">ของเล่นอื่น ๆ ใน Thira Hub</a><a href="https://github.com/thiraphat-ps-dev/thira-learning">โค้ดของหน้านี้</a></nav></footer>`;
   document.querySelectorAll('[data-room]').forEach((a) => a.addEventListener('click', () => { try { localStorage.setItem('thira-learning', JSON.stringify({ last: a.dataset.room })); } catch {} }));
   wake($('#school'));
