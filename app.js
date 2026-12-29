@@ -7,10 +7,10 @@ const count = (o, n) => Array.from({ length: n }, (_, i) => i).filter((i) => obj
 
 /* ---------- what each site has saved ---------- */
 function typing() {
-  const s = read('pim-pid'), lang = s.lang === 'en' ? 'en' : 'th', th = count(obj(s.done).th, 9), en = count(obj(s.done).en, 9), s2 = count(obj(s.s2)[lang], 6), now = lang === 'en' ? en : th, next = [0, 1, 2, 3, 4, 5, 6, 7, 8].find((i) => !now.includes(i));
+  const s = read('pim-pid'), lang = s.lang === 'en' ? 'en' : 'th', ep = (l) => [...count(obj(s.done)[l], 9), ...count(obj(s.more)[l], 9).map((i) => i + 9)], th = ep('th'), en = ep('en'), s2 = count(obj(s.s2)[lang], 6), now = lang === 'en' ? en : th, next = Array.from({ length: 18 }, (_, i) => i).find((i) => !now.includes(i));
   const started = th.length + en.length + s2.length > 0 || !!obj(s.warm).th || !!obj(s.warm).en, two = [0, 1, 2, 3, 4, 5].find((i) => !s2.includes(i));
-  return { done: now, all: 9, started, go: !started ? 'เริ่มจาก 2 ปุ่ม' : next !== undefined ? `เรียนต่อตอนที่ ${next + 1}` : two !== undefined ? `ต่อซีซัน 2 ตอนที่ ${two + 1}` : 'กลับไปเล่นอีก',
-    note: !started ? 'พิมพ์ไทยและอังกฤษ ใครไม่เคยเลยก็เริ่มได้' : [`ไทย ${th.length}/9`, `อังกฤษ ${en.length}/9`, s2.length ? `ซีซัน 2 ${s2.length}/6` : ''].filter(Boolean).join('  ') };
+  return { done: now, all: 18, started, go: !started ? 'เริ่มจาก 2 ปุ่ม' : next !== undefined ? `เรียนต่อตอนที่ ${next + 1}` : two !== undefined ? `ต่อซีซัน 2 ตอนที่ ${two + 1}` : 'กลับไปเล่นอีก',
+    note: !started ? 'พิมพ์ไทยและอังกฤษ ใครไม่เคยเลยก็เริ่มได้' : [`ไทย ${th.length}/18`, `อังกฤษ ${en.length}/18`, s2.length ? `ซีซัน 2 ${s2.length}/6` : ''].filter(Boolean).join('  ') };
 }
 function music() {
   const s = read('nok-ko-sai'), done = count(s.done, 8), extra = Object.keys(obj(s.done)).filter((k) => !/^\d+$/.test(k)).length, next = [0, 1, 2, 3, 4, 5, 6, 7].find((i) => !done.includes(i)), started = done.length + extra > 0;
