@@ -21,6 +21,8 @@ const ROOMS = {
   music: { url: '../nok-ko-sai/', key: '2', subject: 'วิชาดนตรี', name: 'นกเกาะสาย', need: 'เล่นบนมือถือได้ เปิดเสียงด้วย', again: 'ไปเล่นดนตรีต่อ', state: music },
 };
 
+if (location.protocol === 'file:') for (const k in ROOMS) ROOMS[k].url += 'index.html'; // opened straight from the folder
+
 /* ---------- pictures ---------- */
 const rect = (x, y, w, h, f, r = 0, a = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${a}/>`;
 const words = (t, x, y, s, f = INK, a = 'middle') => `<text x="${x}" y="${y}" font-size="${s}" fill="${f}" text-anchor="${a}" class="w">${t}</text>`;
